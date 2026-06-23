@@ -234,7 +234,6 @@ def main():
         beams = [beam for beam in beams if beam is not None]
         expl = [exp for exp in expl if exp.life > 0] # 追加3：表示時間（life）が残っているエフェクトだけを残す
         key_lst = pg.key.get_pressed()
-        bird.update(key_lst, screen)
         for beam in beams:
             beam.update(screen)
         for bomb in bombs:
