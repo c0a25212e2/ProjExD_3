@@ -180,7 +180,9 @@ class Explosion:
         if self.life > 0:
             # lifeの値を2で割った余り(0か1)を使って、画像を交互に切り替える演出
             screen.blit(self.imgE[self.life % 2], self.rct)
-    
+
+
+
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))    
@@ -212,7 +214,6 @@ def main():
                     time.sleep(1)
                     return
 
-        key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
         for x, beam in enumerate(beams):
             for i, bomb in enumerate(bombs):
