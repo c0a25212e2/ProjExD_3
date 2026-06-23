@@ -165,17 +165,17 @@ def main():
     bg_img = pg.image.load("fig/pg_bg.jpg")
     bird = Bird((300, 200))
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_BOMBS)]
-    beam = None  # ゲーム初期化時にはビームは存在しない
-    score = Score()
+    beams = [] # 追加2：空のリストを用意
+    score = Score() # 追加1：Scoreインスタンスの生成
     clock = pg.time.Clock()
     tmr = 0
+    
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT:
                 return
             if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
-            #     # スペースキー押下でBeamクラスのインスタンス生成
-                beam = Beam(bird)            
+                beams.append(Beam(bird))   # 追加2：• スペースキー押下でBeamインスタンス生成，リストにappend        
         screen.blit(bg_img, [0, 0])
         for bomb in bombs:
             if bomb is not None:
@@ -191,25 +191,31 @@ def main():
 
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
-        if bomb is not None:
+        for x, beam in enumerate(beams):
             for i, bomb in enumerate(bombs):
                 if beam is not None:
-                    if beam.rct.colliderect(bomb.rct):
-                        beam = None  
-                        bombs[i] = None
-                        score.score += 1
-                        bird.change_img(9, screen)
-                        pg.display.update()
-                        break
+                    if bomb is not None:
+                        if beam.rct.colliderect(bomb.rct):
+                            beams[x] = None  # 追加2： リストの要素1つずつに対して爆弾と衝突判定し，衝突した要素はNoneとする
+                            bombs[i] = None
+                            score.score += 1 # 追加1：爆弾を倒したのでスコアを1アップ！
+                            bird.change_img(9, screen)
+                            pg.display.update()
+                            break
+        for b, beam in enumerate(beams):
+            if beam is not None: # 追加2：画面の範囲外に出たらリストから削除する
+                if check_bound(beam.rct) != (True, True):
+                    beams[b] = None
         bombs = [bomb for bomb in bombs if bomb is not None]
+        beams = [beam for beam in beams if beam is not None]
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
-        if beam is not None:
+        for beam in beams:
             beam.update(screen)
         for bomb in bombs:
             bomb.update(screen)
         
-        score.update(screen)
+        score.update(screen) # 追加1：スコアの描画
         pg.display.update()
         tmr += 1
         clock.tick(50)
