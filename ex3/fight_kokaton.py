@@ -172,6 +172,11 @@ def main():
                 if beam.rct.colliderect(bomb.rct):
                     beam = None  
                     bomb = None
+<<<<<<< HEAD
+=======
+                    bird.change_img(8, screen)
+                    pg.display.update()
+>>>>>>> happy
         if beam is not None:
             beam.update(screen)
         if bomb is not None:
