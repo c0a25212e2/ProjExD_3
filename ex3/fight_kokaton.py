@@ -159,6 +159,28 @@ class Score:
         self.img = self.fonto.render(f"Score:{self.score}", 0, self.color) 
         screen.blit(self.img, self.rct)
 
+class Explosion:
+    """
+    爆発エフェクトをつけるクラス
+    """
+    def __init__(self, bomb: Bomb):
+        """
+        爆発画像Surfaceを生成し、位置と表示時間を設定する
+        """
+        imgE = pg.image.load("fig/explosion.gif")
+        self.imgE = [imgE, pg.transform.flip(imgE, True, True)]
+        self.rct = imgE.get_rect()
+        self.rct.center = bomb.rct.center
+        self.life = 50
+    def update(self, screen: pg.Surface):
+        """
+        爆発時間を減少、正の間は画像を交互に切り替えて演出
+        """
+        self.life -= 1
+        if self.life > 0:
+            # lifeの値を2で割った余り(0か1)を使って、画像を交互に切り替える演出
+            screen.blit(self.imgE[self.life % 2], self.rct)
+    
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))    
@@ -166,6 +188,7 @@ def main():
     bird = Bird((300, 200))
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_BOMBS)]
     beams = [] # 追加2：空のリストを用意
+    expl = [] # 追加3：Explosionインスタンス用の空のリストを用意
     score = Score() # 追加1：Scoreインスタンスの生成
     clock = pg.time.Clock()
     tmr = 0
@@ -198,6 +221,7 @@ def main():
                         if beam.rct.colliderect(bomb.rct):
                             beams[x] = None  # 追加2： リストの要素1つずつに対して爆弾と衝突判定し，衝突した要素はNoneとする
                             bombs[i] = None
+                            expl.append(Explosion(bomb)) # 追加3： Explosionインスタンスを生成，リストにappend
                             score.score += 1 # 追加1：爆弾を倒したのでスコアを1アップ！
                             bird.change_img(9, screen)
                             pg.display.update()
@@ -208,12 +232,15 @@ def main():
                     beams[b] = None
         bombs = [bomb for bomb in bombs if bomb is not None]
         beams = [beam for beam in beams if beam is not None]
+        expl = [exp for exp in expl if exp.life > 0] # 追加3：表示時間（life）が残っているエフェクトだけを残す
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
         for beam in beams:
             beam.update(screen)
         for bomb in bombs:
             bomb.update(screen)
+        for exp in expl:
+            exp.update(screen)
         
         score.update(screen) # 追加1：スコアの描画
         pg.display.update()
